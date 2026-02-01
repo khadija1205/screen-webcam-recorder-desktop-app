@@ -39,39 +39,23 @@ let currentFolderName: string | null = null;
 ipcMain.handle('start-session', (_, sessionName?: string) => {
     currentSessionId = uuidv4();
 
-    console.log('=== START SESSION ===');
-    console.log('Received sessionName:', sessionName);
-    console.log('Generated UUID:', currentSessionId);
-
     currentFolderName = sessionName ? `${sessionName}_${currentSessionId.slice(0, 8)}` : currentSessionId;
 
-    console.log('Final folderName:', currentFolderName);
-
     const folder = path.join(app.getPath('videos'), currentFolderName);
-    console.log('Full folder path:', folder);
 
     fs.mkdirSync(folder, { recursive: true });
-    console.log('Folder created successfully');
 
     return { sessionId: currentSessionId, folderName: currentFolderName };
 });
 
 ipcMain.handle('save-file', (_, { buffer, name }) => {
-    console.log('=== SAVE FILE ===');
-    console.log('File name:', name);
-    console.log('currentFolderName:', currentFolderName);
-    console.log('currentSessionId:', currentSessionId);
-
     if (!currentFolderName) throw new Error('No session');
 
     const folder = path.join(app.getPath('videos'), currentFolderName);
-    console.log('Saving to folder:', folder);
 
     const filePath = path.join(folder, name);
-    console.log('Full file path:', filePath);
 
     fs.writeFileSync(filePath, Buffer.from(buffer));
-    console.log('File saved successfully');
 
     return filePath;
 });
