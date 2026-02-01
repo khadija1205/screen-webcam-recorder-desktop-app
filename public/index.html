@@ -1,0 +1,482 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <title>Screen Recorder Pro</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family:
+                    'Inter',
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    'Segoe UI',
+                    Roboto,
+                    sans-serif;
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                color: #e0e0e0;
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+
+            .header {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                padding: 25px 30px;
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(10px);
+                border-radius: 15px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                margin-bottom: 25px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+                font-weight: 600;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .header-icon {
+                font-size: 32px;
+            }
+
+            .completion-banner {
+                display: none;
+                padding: 20px 30px;
+                background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+                border-radius: 12px;
+                margin-bottom: 20px;
+                animation: slideDown 0.3s ease;
+            }
+
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .completion-banner h2 {
+                color: white;
+                font-size: 20px;
+                margin-bottom: 10px;
+                font-weight: 600;
+            }
+
+            .completion-banner p {
+                color: rgba(255, 255, 255, 0.95);
+                margin-bottom: 15px;
+            }
+
+            .completion-banner strong {
+                display: block;
+                font-size: 16px;
+                margin-top: 5px;
+                color: white;
+            }
+
+            .completion-banner .btn-group {
+                display: flex;
+                gap: 10px;
+            }
+
+            .main-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                margin-bottom: 20px;
+            }
+
+            @media (max-width: 1200px) {
+                .main-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .card {
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 15px;
+                padding: 25px;
+                transition: all 0.3s ease;
+            }
+
+            .card:hover {
+                border-color: rgba(102, 126, 234, 0.5);
+                box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
+            }
+
+            .card-header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 20px;
+                padding-bottom: 15px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .card-header h3 {
+                font-size: 18px;
+                font-weight: 600;
+                color: #ffffff;
+            }
+
+            .card-icon {
+                font-size: 24px;
+            }
+
+            /* Session Name Input */
+            .input-group {
+                margin-bottom: 25px;
+            }
+
+            .input-group label {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 14px;
+                color: #b0b0b0;
+                font-weight: 500;
+            }
+
+            input[type='text'] {
+                width: 100%;
+                padding: 12px 16px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 8px;
+                color: #ffffff;
+                font-size: 14px;
+                transition: all 0.3s ease;
+            }
+
+            input[type='text']:focus {
+                outline: none;
+                border-color: #667eea;
+                background: rgba(255, 255, 255, 0.08);
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            }
+
+            input[type='text']:disabled {
+                background: rgba(255, 255, 255, 0.02);
+                cursor: not-allowed;
+                opacity: 0.5;
+            }
+
+            input[type='text']::placeholder {
+                color: rgba(255, 255, 255, 0.3);
+            }
+
+            /* Buttons */
+            button {
+                padding: 12px 24px;
+                border: none;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            button.primary {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            button.primary:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            }
+
+            button.success {
+                background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+                color: white;
+            }
+
+            button.success:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(17, 153, 142, 0.4);
+            }
+
+            button.danger {
+                background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+                color: white;
+            }
+
+            button.danger:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(235, 51, 73, 0.4);
+            }
+
+            button.secondary {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            button.secondary:hover:not(:disabled) {
+                background: rgba(255, 255, 255, 0.15);
+            }
+
+            button:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+                transform: none !important;
+            }
+
+            button:active:not(:disabled) {
+                transform: scale(0.98);
+            }
+
+            /* Recording Indicator */
+            .recording-indicator {
+                display: none;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 16px;
+                background: rgba(235, 51, 73, 0.2);
+                border: 1px solid rgba(235, 51, 73, 0.4);
+                border-radius: 8px;
+                margin: 15px 0;
+            }
+
+            .recording-indicator.active {
+                display: flex;
+            }
+
+            .pulse-dot {
+                width: 12px;
+                height: 12px;
+                background: #eb3349;
+                border-radius: 50%;
+                animation: pulse 1.5s ease-in-out infinite;
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                50% {
+                    opacity: 0.5;
+                    transform: scale(1.2);
+                }
+            }
+
+            .timer {
+                font-size: 20px;
+                font-weight: 600;
+                color: #eb3349;
+                font-variant-numeric: tabular-nums;
+            }
+
+            video {
+                width: 100%;
+                height: auto;
+                border-radius: 10px;
+                background: #000;
+                margin: 15px 0;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            #sources {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 15px;
+                margin-top: 20px;
+            }
+
+            .source-item {
+                cursor: pointer;
+                padding: 12px;
+                background: rgba(255, 255, 255, 0.03);
+                border: 2px solid rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+                transition: all 0.3s ease;
+            }
+
+            .source-item:hover {
+                border-color: rgba(102, 126, 234, 0.5);
+                background: rgba(255, 255, 255, 0.05);
+                transform: translateY(-2px);
+            }
+
+            .source-item.selected {
+                border-color: #667eea;
+                background: rgba(102, 126, 234, 0.1);
+            }
+
+            .source-item p {
+                margin-bottom: 8px;
+                font-size: 13px;
+                color: #b0b0b0;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .source-item img {
+                width: 100%;
+                height: auto;
+                border-radius: 6px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .btn-group {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-top: 15px;
+            }
+
+            .full-width {
+                grid-column: 1 / -1;
+            }
+
+            .hint {
+                font-size: 12px;
+                color: rgba(255, 255, 255, 0.4);
+                margin-top: 8px;
+            }
+
+            .status-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 12px;
+                background: rgba(102, 126, 234, 0.2);
+                border-radius: 20px;
+                font-size: 12px;
+                color: #667eea;
+                font-weight: 600;
+            }
+
+            .status-dot {
+                width: 8px;
+                height: 8px;
+                background: #667eea;
+                border-radius: 50%;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <h1>Screen Recorder Pro</h1>
+                <div style="margin-left: auto">
+                    <span class="status-badge">
+                        <span class="status-dot"></span>
+                        Ready
+                    </span>
+                </div>
+            </div>
+
+            <!-- Completion Banner -->
+            <div id="completionSection" class="completion-banner">
+                <h2>Recording Complete!</h2>
+                <p>
+                    Your recordings have been saved to:
+                    <strong id="savedFolderName"></strong>
+                </p>
+                <div class="btn-group">
+                    <button id="openFolderBtn" class="success">📁 Open Folder</button>
+                    <button id="newSessionBtn" class="secondary">🎬 Start New Session</button>
+                </div>
+            </div>
+
+            <!-- Session Configuration -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <h3>Session Configuration</h3>
+                </div>
+                <div class="input-group">
+                    <label for="sessionName">Session Name (Optional)</label>
+                    <input
+                        type="text"
+                        id="sessionName"
+                        placeholder="e.g., Product Demo, Team Meeting, Tutorial Recording"
+                    />
+                    <p class="hint">Leave empty to use auto-generated UUID</p>
+                </div>
+            </div>
+
+            <!-- Source Selection -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <h3>Select Screen or Window</h3>
+                </div>
+                <button id="loadSources" class="primary">Load Available Sources</button>
+                <div id="sources"></div>
+            </div>
+
+            <div class="main-grid">
+                <!-- Screen Recording -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Screen Recording</h3>
+                    </div>
+
+                    <video id="preview" autoplay muted></video>
+
+                    <div id="screenTimer" class="recording-indicator">
+                        <span class="pulse-dot"></span>
+                        <span>REC</span>
+                        <span id="screenTime" class="timer">00:00</span>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="startRecord" class="primary">▶️ Start Recording</button>
+                        <button id="stopRecord" class="danger">⏹️ Stop Recording</button>
+                    </div>
+                </div>
+
+                <!-- Webcam Recording -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Webcam Recording</h3>
+                    </div>
+
+                    <button id="enableWebcam" class="secondary">Enable Webcam</button>
+
+                    <video id="webcamPreview" autoplay muted></video>
+
+                    <div id="webcamTimer" class="recording-indicator">
+                        <span class="pulse-dot"></span>
+                        <span>REC</span>
+                        <span id="webcamTime" class="timer">00:00</span>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="startWebcam" class="primary">▶️ Start Recording</button>
+                        <button id="stopWebcam" class="danger">⏹️ Stop Recording</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="renderer.js"></script>
+    </body>
+</html>
